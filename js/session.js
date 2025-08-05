@@ -50,7 +50,13 @@ class SessionManager {
         }
 
         const lastActivity = parseInt(sessionStorage.getItem('lastActivity') || '0', 10);
+        const loginTimestamp = parseInt(sessionStorage.getItem('loginTimestamp') || '0', 10);
         const now = Date.now();
+        
+        // Se é o carregamento inicial dentro de 5 segundos do login, não verificar timeout
+        if (this.isInitialLoad && (now - loginTimestamp < 5000)) {
+            return true;
+        }
         
         if (now - lastActivity > IDLE_TIME) {
             this.endSession();

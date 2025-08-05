@@ -61,11 +61,16 @@ export async function login(username, password) {
 
 export function logout() {
     currentUser = null;
-    sessionStorage.removeItem('currentUser');
+    sessionManager.endSession();
 }
 
 export async function checkLogin() {
     try {
+        if (!sessionManager.checkSession()) {
+            logout();
+            return false;
+        }
+
         const storedUser = sessionStorage.getItem('currentUser');
         if (storedUser) {
             currentUser = JSON.parse(storedUser);

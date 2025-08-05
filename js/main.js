@@ -203,33 +203,7 @@ import { renderStockList, renderStockMovements, updateStockSummary, showDeleteSt
 import { renderFuncionarioList, showFuncionarioDetails, showEditFuncionarioModal, saveFuncionarioChanges, deleteFuncionario, addFuncionario, showEditPasswordModal, populateTabPermissions, saveUserPermissions, initRolesManagement, deleteRole } from './funcionarios.js'; 
 import { convertTimeToDecimalHours } from './utils.js'; 
 
-// --- Variáveis de Controle de Sessão ---
-let idleTimeout;
-const IDLE_TIME = 60 * 60 * 1000; // 1 hora em milissegundos
-let isInitialLoad = true;
-
-// --- Funções de Controle de Sessão ---
-function resetIdleTimer() {
-    if (isInitialLoad) {
-        isInitialLoad = false;
-        return;
-    }
-
-    clearTimeout(idleTimeout);
-    idleTimeout = setTimeout(logoutUser, IDLE_TIME);
-    
-    // Atualizar timestamp da última atividade
-    if (sessionStorage.getItem('currentUser')) {
-        sessionStorage.setItem('lastActivity', Date.now().toString());
-    }
-}
-
-function logoutUser() {
-    clearTimeout(idleTimeout);
-    logout(); // Executar o logout
-    showLoginScreen(); // Mostrar tela de login
-    showNotification('Você foi desconectado(a) devido à inatividade.', 'info', 'Inatividade', 7000);
-}
+// Controle de sessão movido para session.js
 
 // Make necessary functions globally available for onclicks or direct access
 window.showClientDetails = showClientDetails;
@@ -334,15 +308,17 @@ function setupMobileGestures() {
 }
 
 // Initialize application
-document.addEventListener('DOMContentLoaded', () => {
-    loadDb();
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadDb();
     populateDemoCredentials(); 
     
-    if (checkLogin()) {
+    // Inicializar o gerenciador de sessão primeiro
+    sessionManager.init();
+    
+    if (await checkLogin()) {
         showMainApp();
-        initializeApp();
-        checkNotifications(); 
-        resetIdleTimer(); // Start idle timer on initial load if logged in
+        await initializeApp();
+        checkNotifications();
     } else {
         showLoginScreen();
     }
@@ -350,7 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     setupFormHandlers();
     setupMobileGestures(); 
-    setupGlobalSearch(); // NEW: Setup global search
+    setupGlobalSearch();
 });
 
 // Setup initial view based on user permissions
