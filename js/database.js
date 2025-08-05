@@ -255,19 +255,35 @@ export async function updateUser(id, userData) {
 // Clients operations
 export async function createClient(clientData) {
     try {
+        // Ensure required fields are present
+        const requiredFields = ['type', 'name', 'createdBy'];
+        for (const field of requiredFields) {
+            if (!clientData[field]) {
+                throw new Error(`Campo obrigatório faltando: ${field}`);
+            }
+        }
+
         const { data, error } = await supabase
             .from('clients')
             .insert([toSnakeCase(clientData)])
             .select();
         
-        if (error) throw error;
+        if (error) {
+            console.error('Supabase error:', error);
+            throw error;
+        }
         
+        if (!data || data.length === 0) {
+            throw new Error('Nenhum dado retornado após inserção');
+        }
+
         const newClient = toCamelCase(data[0]);
         db.clients.push(newClient);
         return newClient;
     } catch (error) {
+        console.error('Error in createClient:', error);
         handleSupabaseError(error, 'creating client');
-        return null;
+        throw error; // Propagar o erro para melhor tratamento
     }
 }
 

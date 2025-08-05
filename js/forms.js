@@ -1,7 +1,7 @@
 // Form handling module
 import { db, createClient } from './database.js';
 import { renderClientList } from './clients.js';
-import { Tab, showNotification, updateGlobalSearchDatalist } from './ui.js';
+import { showNotification, updateGlobalSearchDatalist } from './ui.js';
 import { getCurrentUser } from './auth.js';
 
 export function setupFormHandlers() {
