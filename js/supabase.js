@@ -1,8 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Get environment variables with fallbacks for development
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://ghescvyqlnhfiniarphn.supabase.co'
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdoZXNjdnlxbG5oZmluaWFycGhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQzMjY2ODksImV4cCI6MjA2OTkwMjY4OX0.nvawq0UKDVSsO_xdbpSkU-yTRlpmdNixZHHK_9kUx20'
+// Get environment variables
+const supabaseUrl = process.env.SUPABASE_URL
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
+
+if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error('Missing Supabase environment variables')
+}
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
