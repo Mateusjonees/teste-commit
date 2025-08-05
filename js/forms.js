@@ -77,6 +77,11 @@ function setupClientForms() {
             
             try {
                 const currentUser = getCurrentUser();
+                if (!currentUser || !currentUser.id) {
+                    showNotification('Erro: Usuário não está logado. Por favor, faça login novamente.', 'error');
+                    return;
+                }
+
                 // Coletar dados do formulário
                 const nameInput = document.getElementById('nome-cliente-adulto');
                 const birthDateInput = document.getElementById('data-nascimento-adulto');
@@ -102,7 +107,7 @@ function setupClientForms() {
                     birth_date: birthDateInput.value,
                     gender: genderInput.value,
                     cpf: cpfInput.value,
-                    created_by: currentUser.id
+                    created_by: currentUser?.id || null
                 };
 
                 // Usar a função createClient do database.js
@@ -147,7 +152,7 @@ function setupClientForms() {
                     name: nameInput.value,
                     birth_date: birthDateInput.value,
                     gender: genderInput.value,
-                    created_by: currentUser.id
+                    created_by: currentUser?.id || null
                 };
 
                 // Usar a função createClient do database.js
