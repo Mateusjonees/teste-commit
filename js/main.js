@@ -444,11 +444,7 @@ function setupGlobalSearch() {
 
 function setupEventListeners() {
     // --- Inactivity Logout Event Listeners ---
-    document.addEventListener('mousemove', resetIdleTimer);
-    document.addEventListener('keydown', resetIdleTimer);
-    document.addEventListener('click', resetIdleTimer);
-    document.addEventListener('scroll', resetIdleTimer);
-    // --- End Inactivity Logout Event Listeners ---
+    // Event listeners para inatividade são gerenciados pelo SessionManager
 
     document.getElementById('form-login').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -459,8 +455,7 @@ function setupEventListeners() {
             document.getElementById('form-login').reset();
             showMainApp();
             initializeApp();
-            checkNotifications(); 
-            resetIdleTimer(); // Start idle timer on successful login
+            checkNotifications();
         } else {
             showNotification('Usuário ou senha inválidos!', 'error');
         }
@@ -498,7 +493,6 @@ function setupEventListeners() {
     });
 
     document.getElementById('btn-logout').addEventListener('click', () => {
-        clearTimeout(idleTimeout); // Clear the idle timer on manual logout
         logout();
         showLoginScreen();
     });
