@@ -39,9 +39,12 @@ export async function saveDb() {
 
 export async function loadDb() {
     try {
-        // Load all data from Supabase
-        await Promise.all([
-            loadUsers(),
+        // Carregar usuários primeiro, pois são necessários para outras operações
+        await loadUsers();
+        console.log('Users loaded successfully');
+
+        // Carregar o resto dos dados em paralelo
+        const results = await Promise.allSettled([
             loadClients(),
             loadAppointments(),
             loadSchedules(),
@@ -50,10 +53,22 @@ export async function loadDb() {
             loadNotifications(),
             loadRoles()
         ]);
+
+        // Verificar se houve algum erro
+        const errors = results
+            .filter(result => result.status === 'rejected')
+            .map(result => result.reason);
+
+        if (errors.length > 0) {
+            console.error('Alguns dados não puderam ser carregados:', errors);
+        }
+
         console.log('Database loaded from Supabase successfully');
+        return true;
     } catch (error) {
         console.error('Error loading database from Supabase:', error);
         handleSupabaseError(error, 'loading database');
+        return false;
     }
 }
 

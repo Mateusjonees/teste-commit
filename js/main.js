@@ -1,12 +1,21 @@
 // Main application entry point
 import { loadDb, saveDb, db } from './database.js';
 import { login, logout, checkLogin, getCurrentUser, isRoleAllowed, DIRECTOR_ONLY, FINANCE_ONLY, DIRECTOR_OR_FINANCE, STOCK_MANAGERS, ALL_USERS, PROFESSIONAL_ROLES, COORDINATOR_AND_HIGHER, NON_FINANCE_ACCESS, ALL_ADMIN_VIEW_CLIENTS_AND_EMPLOYEES, DIRECTOR_AND_PROFESSIONALS, DIRECTOR_AND_COORDINATORS_ONLY_DOCUMENTS, checkTabAccess } from './auth.js'; 
-import { showLoginScreen, showMainApp, switchTab, updateCurrentDate, showNotification, updateGlobalSearchDatalist } from './ui.js'; 
+import { showLoginScreen, showMainApp, switchTab, updateCurrentDate, showNotification, updateGlobalSearchDatalist } from './ui.js';
+import { initializeApp } from './init.js';
 
 // Initialize application
-document.addEventListener('DOMContentLoaded', async () => {
+let appInitialized = false;
+
+async function initializeApplication() {
     try {
-        // Setup tab navigation
+        // Primeiro, carregar o banco de dados
+        const dbLoaded = await loadDb();
+        if (!dbLoaded) {
+            throw new Error('Falha ao carregar dados do banco');
+        }
+
+        // Configurar navegação por abas
         const tabButtons = document.querySelectorAll('[data-tab]');
         tabButtons.forEach(button => {
             button.addEventListener('click', (e) => {
@@ -18,20 +27,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
 
-        // Initialize all button handlers
+        // Configurar manipuladores de botões
         setupButtonHandlers();
+        setupFormHandlers();
 
-        // Check login status
+        // Verificar login
         if (await checkLogin()) {
             showMainApp();
-            initializeApp();
+            await initializeApp();
         } else {
             showLoginScreen();
         }
+
+        appInitialized = true;
+        console.log('Application initialized successfully');
     } catch (error) {
         console.error('Error initializing application:', error);
-        showNotification('Erro ao inicializar aplicação', 'error');
+        showNotification('Erro ao inicializar aplicação: ' + error.message, 'error');
+        throw error;
     }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initializeApplication().catch(error => {
+        console.error('Fatal error during application initialization:', error);
+        showNotification('Erro fatal ao inicializar aplicação. Por favor, recarregue a página.', 'error');
+    });
 });
 
 // Setup all button handlers
