@@ -12,19 +12,62 @@ export function handleSupabaseError(error, operation) {
     throw new Error(`Database operation failed: ${operation}`)
 }
 
+// Campo obrigatórios para cada tabela
+export const REQUIRED_FIELDS = {
+    clients: ['name', 'created_by', 'type'],
+    users: ['username', 'password', 'name', 'role']
+};
+
 // Helper function to convert camelCase to snake_case for database operations
 export function toSnakeCase(obj) {
     if (Array.isArray(obj)) {
-        return obj.map(item => toSnakeCase(item))
-    } else if (obj !== null && typeof obj === 'object') {
-        const result = {}
-        for (const [key, value] of Object.entries(obj)) {
-            const snakeKey = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)
-            result[snakeKey] = toSnakeCase(value)
-        }
-        return result
+        return obj.map(item => toSnakeCase(item));
     }
-    return obj
+    
+    if (obj === null || typeof obj !== 'object' || obj instanceof Date) {
+        return obj;
+    }
+
+    const result = {};
+    for (const [key, value] of Object.entries(obj)) {
+        // Tratamento especial para campos específicos
+        if (key === 'createdBy') {
+            result['created_by'] = value;
+            continue;
+        }
+        if (key === 'createdAt') {
+            result['created_at'] = value;
+            continue;
+        }
+        if (key === 'updatedAt') {
+            result['updated_at'] = value;
+            continue;
+        }
+
+        // Conversão padrão para outros campos
+        const snakeKey = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+        result[snakeKey] = toSnakeCase(value);
+    }
+
+    return result;
+}
+
+// Helper function to validate required fields
+export function validateRequiredFields(table, data) {
+    const requiredFields = REQUIRED_FIELDS[table];
+    if (!requiredFields) {
+        return { isValid: true };
+    }
+
+    const missingFields = requiredFields.filter(field => {
+        const camelField = field.replace(/_([a-z])/g, g => g[1].toUpperCase());
+        return !data[camelField] && !data[field];
+    });
+
+    return {
+        isValid: missingFields.length === 0,
+        missingFields
+    };
 }
 
 // Helper function to convert snake_case to camelCase for frontend operations

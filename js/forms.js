@@ -104,10 +104,9 @@ function setupClientForms() {
                 const newClient = {
                     type: 'adult',
                     name: nameInput.value,
-                    birth_date: birthDateInput.value,
+                    birthDate: birthDateInput.value,
                     gender: genderInput.value,
-                    cpf: cpfInput.value,
-                    createdBy: currentUser?.id
+                    cpf: cpfInput.value
                 };
 
                 // Usar a função createClient do database.js
@@ -150,9 +149,8 @@ function setupClientForms() {
                 const newClient = {
                     type: 'minor',
                     name: nameInput.value,
-                    birth_date: birthDateInput.value,
-                    gender: genderInput.value,
-                    createdBy: currentUser?.id
+                    birthDate: birthDateInput.value,
+                    gender: genderInput.value
                 };
 
                 // Usar a função createClient do database.js
