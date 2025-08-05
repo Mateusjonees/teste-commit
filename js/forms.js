@@ -1,9 +1,16 @@
 // Form handling module
-import { db } from './database.js';
+import { db, createClient } from './database.js';
 import { renderClientList } from './clients.js';
-import { switchTab, showNotification, updateGlobalSearchDatalist } from './ui.js';
+im                // Preparar dados do cliente
+                const newClient = {
+                    type: 'adult',
+                    ...clientData,
+                    createdBy: currentUser.id
+                };
+
+                // Usar a função createClient do database.js
+                const result = await createClient(newClient);Tab, showNotification, updateGlobalSearchDatalist } from './ui.js';
 import { getCurrentUser } from './auth.js';
-import { supabase, toSnakeCase, toCamelCase } from './supabase.js';
 
 export function setupFormHandlers() {
     setupAgeSelection();
@@ -91,23 +98,19 @@ function setupClientForms() {
                 const newClient = {
                     type: 'adult',
                     ...clientData,
-                    createdBy: currentUser.id,
-                    createdAt: new Date().toISOString()
+                    createdBy: currentUser.id
                 };
 
-                // Salvar no Supabase
-                const { data, error } = await supabase
-                    .from('clients')
+                // Usar a função createClient do database.js
+                const savedClient = await createClient(newClient);
                     .insert([toSnakeCase(newClient)])
                     .select()
                     .single();
 
-                if (error) throw error;
+                if (!result) {
+                    throw new Error('Erro ao salvar cliente');
+                }
 
-                // Atualizar cache local
-                const savedClient = toCamelCase(data);
-                db.clients.push(savedClient);
-                
                 formAdulto.reset();
                 document.getElementById('modal-novo-cliente').style.display = 'none';
                 showNotification('Cliente cadastrado com sucesso!', 'success');
@@ -133,22 +136,15 @@ function setupClientForms() {
                 const newClient = {
                     type: 'minor',
                     ...clientData,
-                    createdBy: currentUser.id,
-                    createdAt: new Date().toISOString()
+                    createdBy: currentUser.id
                 };
 
-                // Salvar no Supabase
-                const { data, error } = await supabase
-                    .from('clients')
-                    .insert([toSnakeCase(newClient)])
-                    .select()
-                    .single();
-
-                if (error) throw error;
-
-                // Atualizar cache local
-                const savedClient = toCamelCase(data);
-                db.clients.push(savedClient);
+                // Usar a função createClient do database.js
+                const result = await createClient(newClient);
+                
+                if (!result) {
+                    throw new Error('Erro ao salvar cliente');
+                }
                 
                 formMenor.reset();
                 document.getElementById('modal-novo-cliente').style.display = 'none';
