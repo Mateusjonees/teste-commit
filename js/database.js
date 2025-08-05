@@ -255,28 +255,47 @@ export async function updateUser(id, userData) {
 // Clients operations
 export async function createClient(clientData) {
     try {
+        console.log('createClient - Input data:', clientData); // Debug input
+
         // Verificar autenticação primeiro
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
             throw new Error('Usuário não está autenticado');
         }
+        console.log('User authenticated:', user.id); // Debug auth
 
-        // Preparar os dados do cliente
+        // Garantir que createdBy está definido
+        if (!clientData.createdBy && !clientData.created_by) {
+            console.log('createdBy not found, using user.id'); // Debug
+            clientData.createdBy = user.id;
+        }
+
+        // Preparar os dados do cliente com garantias explícitas
         const preparedData = {
             ...clientData,
-            createdBy: clientData.createdBy || user.id,
+            createdBy: clientData.createdBy || clientData.created_by || user.id, // Tripla verificação
             createdAt: new Date().toISOString()
         };
+        console.log('Prepared data:', preparedData); // Debug prepared
 
         // Validar campos obrigatórios
         const validation = validateRequiredFields('clients', preparedData);
         if (!validation.isValid) {
             throw new Error(`Campos obrigatórios faltando: ${validation.missingFields.join(', ')}`);
         }
+        console.log('Validation passed'); // Debug validation
 
-        // Converter para snake_case
-        const dataToInsert = toSnakeCase(preparedData);
-        console.log('Dados a serem inseridos:', dataToInsert); // Para debug
+        // Forçar o campo created_by mesmo após a conversão
+        const dataToInsert = {
+            ...toSnakeCase(preparedData),
+            created_by: preparedData.createdBy || preparedData.created_by || user.id // Garantia extra
+        };
+        console.log('Final data to insert:', dataToInsert); // Debug final data
+
+        // Verificação final
+        if (!dataToInsert.created_by) {
+            throw new Error('created_by ainda está faltando após todas as tentativas de definição');
+        }
 
         // Inserir no Supabase
         const { data, error } = await supabase

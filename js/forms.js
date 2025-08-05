@@ -106,7 +106,8 @@ function setupClientForms() {
                     name: nameInput.value,
                     birthDate: birthDateInput.value,
                     gender: genderInput.value,
-                    cpf: cpfInput.value
+                    cpf: cpfInput.value,
+                    createdBy: currentUser.id // Garantir que enviamos o createdBy
                 };
 
                 // Usar a função createClient do database.js
@@ -150,7 +151,8 @@ function setupClientForms() {
                     type: 'minor',
                     name: nameInput.value,
                     birthDate: birthDateInput.value,
-                    gender: genderInput.value
+                    gender: genderInput.value,
+                    createdBy: currentUser.id // Garantir que enviamos o createdBy
                 };
 
                 // Usar a função createClient do database.js

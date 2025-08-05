@@ -20,6 +20,8 @@ export const REQUIRED_FIELDS = {
 
 // Helper function to convert camelCase to snake_case for database operations
 export function toSnakeCase(obj) {
+    console.log('toSnakeCase input:', obj); // Debug input
+
     if (Array.isArray(obj)) {
         return obj.map(item => toSnakeCase(item));
     }
@@ -30,8 +32,11 @@ export function toSnakeCase(obj) {
 
     const result = {};
     for (const [key, value] of Object.entries(obj)) {
+        console.log('Processing key:', key, 'with value:', value); // Debug cada campo
+
         // Tratamento especial para campos específicos
         if (key === 'createdBy') {
+            console.log('Converting createdBy to created_by'); // Debug conversão especial
             result['created_by'] = value;
             continue;
         }
@@ -49,6 +54,7 @@ export function toSnakeCase(obj) {
         result[snakeKey] = toSnakeCase(value);
     }
 
+    console.log('toSnakeCase output:', result); // Debug output
     return result;
 }
 
