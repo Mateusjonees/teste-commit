@@ -1,5 +1,5 @@
 // Initialize all views and data
-async function initializeApp() {
+export async function initializeApp() {
     try {
         // Atualizar data atual
         updateCurrentDate();

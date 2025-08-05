@@ -337,11 +337,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setupGlobalSearch(); // NEW: Setup global search
 });
 
-function initializeApp() {
-    updateCurrentDate();
-    initializeCalendar();
-    initScheduleView(); // Initialize agenda view, including the professional filter
-    
+// Setup initial view based on user permissions
+function determineInitialView() {
     const currentUser = getCurrentUser();
     
     // Determine initial tab based on user permissions
