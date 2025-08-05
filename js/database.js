@@ -259,8 +259,6 @@ export async function updateUser(id, userData) {
 // Clients operations
 export async function createClient(clientData) {
     try {
-        console.log('Iniciando criação do cliente:', clientData);
-        
         // Preparar dados básicos
         const dataToInsert = {
             name: clientData.name,
@@ -282,13 +280,12 @@ export async function createClient(clientData) {
             console.error('Erro ao criar cliente:', error);
             throw new Error('Erro ao criar cliente: ' + error.message);
         }
-
-        console.log('Cliente criado com sucesso:', data);
         
-        // Atualizar cache local
-        await loadClients();
+        // Adicionar ao cache local
+        const newClient = toCamelCase(data);
+        db.clients.push(newClient);
         
-        return data;
+        return newClient;
     } catch (error) {
         console.error('Error in createClient:', error);
         handleSupabaseError(error, 'creating client');

@@ -97,13 +97,18 @@ function setupClientForms() {
                     cpf: cpfInput.value
                 };
 
-                // Usar a função createClient do database.js
-                const savedClient = await createClient(newClient);
+                // Desabilitar o formulário enquanto salva
+                const submitButton = formAdulto.querySelector('button[type="submit"]');
+                if (submitButton) submitButton.disabled = true;
 
-                formAdulto.reset();
-                showNotification('Cliente cadastrado com sucesso!', 'success');
-                renderClientList();
-                updateGlobalSearchDatalist();
+                try {
+                    // Usar a função createClient do database.js
+                    const savedClient = await createClient(newClient);
+                    formAdulto.reset();
+                    showNotification('Cliente cadastrado com sucesso!', 'success');
+                } finally {
+                    if (submitButton) submitButton.disabled = false;
+                }
             } catch (error) {
                 console.error('Erro ao cadastrar cliente:', error);
                 showNotification('Erro ao cadastrar cliente: ' + error.message, 'error');
@@ -135,13 +140,18 @@ function setupClientForms() {
                     gender: genderInput.value
                 };
 
-                // Usar a função createClient do database.js
-                const savedClient = await createClient(newClient);
-                
-                formMenor.reset();
-                showNotification('Cliente menor cadastrado com sucesso!', 'success');
-                renderClientList();
-                updateGlobalSearchDatalist();
+                // Desabilitar o formulário enquanto salva
+                const submitButton = formMenor.querySelector('button[type="submit"]');
+                if (submitButton) submitButton.disabled = true;
+
+                try {
+                    // Usar a função createClient do database.js
+                    const savedClient = await createClient(newClient);
+                    formMenor.reset();
+                    showNotification('Cliente menor cadastrado com sucesso!', 'success');
+                } finally {
+                    if (submitButton) submitButton.disabled = false;
+                }
             } catch (error) {
                 console.error('Erro ao cadastrar cliente menor:', error);
                 showNotification('Erro ao cadastrar cliente: ' + error.message, 'error');
