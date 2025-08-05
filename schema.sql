@@ -48,6 +48,7 @@ CREATE TABLE clients (
     insurance_info TEXT,
     notes TEXT,
     status TEXT DEFAULT 'active',
+    type TEXT,
     created_by INTEGER REFERENCES users(id),
     change_history JSONB DEFAULT '[]'::jsonb,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
