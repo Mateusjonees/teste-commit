@@ -102,7 +102,7 @@ function setupClientForms() {
                     birth_date: birthDateInput.value,
                     gender: genderInput.value,
                     cpf: cpfInput.value,
-                    createdBy: currentUser.id
+                    created_by: currentUser.id
                 };
 
                 // Usar a função createClient do database.js
@@ -147,7 +147,7 @@ function setupClientForms() {
                     name: nameInput.value,
                     birth_date: birthDateInput.value,
                     gender: genderInput.value,
-                    createdBy: currentUser.id
+                    created_by: currentUser.id
                 };
 
                 // Usar a função createClient do database.js

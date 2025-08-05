@@ -1,0 +1,7 @@
+-- Adiciona colunas faltantes à tabela clients
+ALTER TABLE clients 
+    ADD COLUMN IF NOT EXISTS cpf TEXT,
+    ADD COLUMN IF NOT EXISTS type TEXT,
+    ADD COLUMN IF NOT EXISTS gender TEXT,
+    ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id),
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();
