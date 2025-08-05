@@ -92,6 +92,7 @@ export async function loadUsers() {
 
 export async function loadClients() {
     try {
+        console.log('Carregando lista de clientes...');
         const { data, error } = await supabase
             .from('clients')
             .select('*')
@@ -99,7 +100,10 @@ export async function loadClients() {
         
         if (error) throw error;
         
+        // Limpar e atualizar cache local
+        db.clients = [];
         db.clients = toCamelCase(data || []);
+        console.log(`${db.clients.length} clientes carregados`);
         return db.clients;
     } catch (error) {
         handleSupabaseError(error, 'loading clients');
@@ -255,6 +259,8 @@ export async function updateUser(id, userData) {
 // Clients operations
 export async function createClient(clientData) {
     try {
+        console.log('Iniciando criação do cliente:', clientData);
+        
         // Preparar dados básicos
         const dataToInsert = {
             name: clientData.name,
@@ -269,14 +275,19 @@ export async function createClient(clientData) {
         const { data, error } = await supabase
             .from('clients')
             .insert([dataToInsert])
-            .select('*')
-            .maybeSingle();
+            .select()
+            .single();
         
         if (error) {
             console.error('Erro ao criar cliente:', error);
             throw new Error('Erro ao criar cliente: ' + error.message);
         }
 
+        console.log('Cliente criado com sucesso:', data);
+        
+        // Atualizar cache local
+        await loadClients();
+        
         return data;
     } catch (error) {
         console.error('Error in createClient:', error);
