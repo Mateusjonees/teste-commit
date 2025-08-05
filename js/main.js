@@ -18,9 +18,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
 
+        // Initialize all button handlers
+        setupButtonHandlers();
+
         // Check login status
         if (await checkLogin()) {
             showMainApp();
+            initializeApp();
         } else {
             showLoginScreen();
         }
@@ -29,6 +33,143 @@ document.addEventListener('DOMContentLoaded', async () => {
         showNotification('Erro ao inicializar aplicação', 'error');
     }
 });
+
+// Setup all button handlers
+function setupButtonHandlers() {
+    // Cadastrar Cliente (New Client)
+    const btnNovoCliente = document.getElementById('btn-novo-cliente');
+    if (btnNovoCliente) {
+        btnNovoCliente.addEventListener('click', () => {
+            document.getElementById('modal-novo-cliente').style.display = 'flex';
+        });
+    }
+
+    // Agenda (Schedule)
+    const btnNovoAgendamento = document.getElementById('btn-novo-agendamento');
+    if (btnNovoAgendamento) {
+        btnNovoAgendamento.addEventListener('click', () => {
+            document.getElementById('modal-novo-agendamento').style.display = 'flex';
+            initializeCalendar();
+        });
+    }
+
+    // Estoque (Inventory)
+    const btnNovoItemEstoque = document.getElementById('btn-add-stock-item');
+    if (btnNovoItemEstoque) {
+        btnNovoItemEstoque.addEventListener('click', () => {
+            document.getElementById('modal-novo-item-estoque').style.display = 'flex';
+        });
+    }
+
+    // Funcionários (Employees)
+    const btnNovoFuncionario = document.getElementById('btn-novo-funcionario');
+    if (btnNovoFuncionario) {
+        btnNovoFuncionario.addEventListener('click', () => {
+            document.getElementById('modal-novo-funcionario').style.display = 'flex';
+        });
+    }
+
+    // Mural (Knowledge Board)
+    const btnNovoMural = document.getElementById('btn-novo-mural');
+    if (btnNovoMural) {
+        btnNovoMural.addEventListener('click', () => {
+            document.getElementById('modal-novo-mural').style.display = 'flex';
+        });
+    }
+
+    // Modal Close Buttons
+    const closeButtons = document.querySelectorAll('.close-modal');
+    closeButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const modal = button.closest('.modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+
+    // Form Submissions
+    setupFormSubmissions();
+}
+
+// Setup form submission handlers
+function setupFormSubmissions() {
+    // New Client Form
+    const formNovoCliente = document.getElementById('form-novo-cliente');
+    if (formNovoCliente) {
+        formNovoCliente.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(formNovoCliente);
+            const clientData = Object.fromEntries(formData);
+            try {
+                await addClient(clientData);
+                formNovoCliente.reset();
+                document.getElementById('modal-novo-cliente').style.display = 'none';
+                showNotification('Cliente cadastrado com sucesso!', 'success');
+                renderClientList(); // Refresh client list
+            } catch (error) {
+                showNotification('Erro ao cadastrar cliente', 'error');
+            }
+        });
+    }
+
+    // New Schedule Form
+    const formNovoAgendamento = document.getElementById('form-novo-agendamento');
+    if (formNovoAgendamento) {
+        formNovoAgendamento.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(formNovoAgendamento);
+            const scheduleData = Object.fromEntries(formData);
+            try {
+                await addSchedule(scheduleData);
+                formNovoAgendamento.reset();
+                document.getElementById('modal-novo-agendamento').style.display = 'none';
+                showNotification('Agendamento realizado com sucesso!', 'success');
+                renderSchedule(); // Refresh schedule
+            } catch (error) {
+                showNotification('Erro ao realizar agendamento', 'error');
+            }
+        });
+    }
+
+    // New Stock Item Form
+    const formNovoItemEstoque = document.getElementById('form-novo-item-estoque');
+    if (formNovoItemEstoque) {
+        formNovoItemEstoque.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(formNovoItemEstoque);
+            const stockData = Object.fromEntries(formData);
+            try {
+                await addStockItem(stockData);
+                formNovoItemEstoque.reset();
+                document.getElementById('modal-novo-item-estoque').style.display = 'none';
+                showNotification('Item adicionado com sucesso!', 'success');
+                renderStockList(); // Refresh stock list
+            } catch (error) {
+                showNotification('Erro ao adicionar item ao estoque', 'error');
+            }
+        });
+    }
+
+    // New Employee Form
+    const formNovoFuncionario = document.getElementById('form-novo-funcionario');
+    if (formNovoFuncionario) {
+        formNovoFuncionario.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(formNovoFuncionario);
+            const employeeData = Object.fromEntries(formData);
+            try {
+                await addFuncionario(employeeData);
+                formNovoFuncionario.reset();
+                document.getElementById('modal-novo-funcionario').style.display = 'none';
+                showNotification('Funcionário cadastrado com sucesso!', 'success');
+                renderFuncionarioList(); // Refresh employee list
+            } catch (error) {
+                showNotification('Erro ao cadastrar funcionário', 'error');
+            }
+        });
+    }
+}
 import { renderClientList, showClientDetails, addClientNote, addClientDocument, deleteClientDocument, renderMeusPacientes, renderClientReport, showAssignProfessionalModal, assignProfessionalToClient, unassignProfessionalFromClient, deleteClient, duplicateClient, showEmployeeReport, showClientReportModal, generateClientReport } from './clients.js'; 
 import { renderSchedule, updateScheduleStatus, initializeCalendar, renderCalendar, saveEditedSchedule, cancelScheduleWithReason, reassignSchedule, populateAssignableUsers, serviceNames, editSchedule, saveReassignedSchedule, initScheduleView } from './schedule.js'; 
 import { renderFinancialReport, renderDailyNotes, addDailyNote, generateDetailedFinancialReport, downloadDailyNotes, deleteDailyNote } from './financial.js'; 
