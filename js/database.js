@@ -255,47 +255,17 @@ export async function updateUser(id, userData) {
 // Clients operations
 export async function createClient(clientData) {
     try {
-        console.log('createClient - Input data:', clientData); // Debug input
-
-        // Verificar autenticação primeiro
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-            throw new Error('Usuário não está autenticado');
-        }
-        console.log('User authenticated:', user.id); // Debug auth
-
-        // Garantir que createdBy está definido
-        if (!clientData.createdBy && !clientData.created_by) {
-            console.log('createdBy not found, using user.id'); // Debug
-            clientData.createdBy = user.id;
-        }
-
-        // Preparar os dados do cliente com garantias explícitas
-        const preparedData = {
-            ...clientData,
-            createdBy: clientData.createdBy || clientData.created_by || user.id, // Tripla verificação
-            createdAt: new Date().toISOString()
-        };
-        console.log('Prepared data:', preparedData); // Debug prepared
-
-        // Validar campos obrigatórios
-        const validation = validateRequiredFields('clients', preparedData);
-        if (!validation.isValid) {
-            throw new Error(`Campos obrigatórios faltando: ${validation.missingFields.join(', ')}`);
-        }
-        console.log('Validation passed'); // Debug validation
-
-        // Forçar o campo created_by mesmo após a conversão
+        // Preparar dados básicos
         const dataToInsert = {
-            ...toSnakeCase(preparedData),
-            created_by: preparedData.createdBy || preparedData.created_by || user.id // Garantia extra
+            name: clientData.name,
+            type: clientData.type,
+            birth_date: clientData.birthDate,
+            gender: clientData.gender,
+            cpf: clientData.cpf,
+            created_at: new Date().toISOString()
         };
-        console.log('Final data to insert:', dataToInsert); // Debug final data
 
-        // Verificação final
-        if (!dataToInsert.created_by) {
-            throw new Error('created_by ainda está faltando após todas as tentativas de definição');
-        }
+        console.log('Dados a serem inseridos:', dataToInsert);
 
         // Inserir no Supabase
         const { data, error } = await supabase
@@ -304,12 +274,12 @@ export async function createClient(clientData) {
             .select();
         
         if (error) {
-            console.error('Supabase error:', error);
-            throw error;
+            console.error('Erro ao criar cliente:', error);
+            throw new Error('Erro ao criar cliente: ' + error.message);
         }
         
         if (!data || data.length === 0) {
-            throw new Error('Nenhum dado retornado após inserção');
+            throw new Error('Nenhum dado retornado após inserção do cliente');
         }
 
         const newClient = toCamelCase(data[0]);
