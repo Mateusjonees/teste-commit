@@ -1,17 +1,14 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
-      }
-    }
-  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "public": true,
   "routes": [
     {
-      "src": "/js/(.*)\\.js$",
+      "handle": "filesystem"
+    },
+    {
+      "src": "/js/(.*)",
       "headers": {
         "Content-Type": "text/javascript",
         "Cache-Control": "public, max-age=0, must-revalidate"
@@ -19,7 +16,7 @@
       "continue": true
     },
     {
-      "src": "/(.*)\\.css$",
+      "src": "^/style\\.css$",
       "headers": {
         "Content-Type": "text/css",
         "Cache-Control": "public, max-age=0, must-revalidate"
