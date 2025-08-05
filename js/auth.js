@@ -1,6 +1,7 @@
 // Authentication module with Supabase integration
 import { db, loadUsers, updateUser } from './database.js';
 import { supabase, handleSupabaseError } from './supabase.js';
+import { sessionManager } from './session.js';
 
 export let currentUser = null;
 
@@ -36,17 +37,18 @@ export const ALL_USERS = ['director', 'coordinator_madre', 'coordinator_floresta
 
 export async function login(username, password) {
     try {
-        // First ensure users are loaded
+        // Primeiro garantir que os usuários estão carregados
         if (db.users.length === 0) {
             await loadUsers();
         }
         
-        // Find user in database
+        // Encontrar usuário no banco de dados
         const user = db.users.find(u => u.username === username && u.password === password);
         if (user) {
             currentUser = user;
-            // Store current user in sessionStorage for session persistence
-            sessionStorage.setItem('currentUser', JSON.stringify(user));
+            // Iniciar sessão com o novo SessionManager
+            sessionManager.startSession(user);
+            sessionStorage.setItem('loginTimestamp', Date.now().toString());
             return true;
         }
         return false;

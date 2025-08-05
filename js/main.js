@@ -3,12 +3,16 @@ import { loadDb, saveDb, db } from './database.js';
 import { login, logout, checkLogin, getCurrentUser, isRoleAllowed, DIRECTOR_ONLY, FINANCE_ONLY, DIRECTOR_OR_FINANCE, STOCK_MANAGERS, ALL_USERS, PROFESSIONAL_ROLES, COORDINATOR_AND_HIGHER, NON_FINANCE_ACCESS, ALL_ADMIN_VIEW_CLIENTS_AND_EMPLOYEES, DIRECTOR_AND_PROFESSIONALS, DIRECTOR_AND_COORDINATORS_ONLY_DOCUMENTS, checkTabAccess } from './auth.js'; 
 import { showLoginScreen, showMainApp, switchTab, updateCurrentDate, showNotification, updateGlobalSearchDatalist } from './ui.js';
 import { initializeApp } from './init.js';
+import { sessionManager } from './session.js';
 
 // Initialize application
 let appInitialized = false;
 
 async function initializeApplication() {
     try {
+        // Inicializar o gerenciador de sessão
+        sessionManager.init();
+        
         // Primeiro, carregar o banco de dados
         const dbLoaded = await loadDb();
         if (!dbLoaded) {
@@ -199,19 +203,31 @@ import { renderStockList, renderStockMovements, updateStockSummary, showDeleteSt
 import { renderFuncionarioList, showFuncionarioDetails, showEditFuncionarioModal, saveFuncionarioChanges, deleteFuncionario, addFuncionario, showEditPasswordModal, populateTabPermissions, saveUserPermissions, initRolesManagement, deleteRole } from './funcionarios.js'; 
 import { convertTimeToDecimalHours } from './utils.js'; 
 
-// --- Inactivity Logout Variables ---
+// --- Variáveis de Controle de Sessão ---
 let idleTimeout;
-const IDLE_TIME = 60 * 60 * 1000; // 1 hour in milliseconds
+const IDLE_TIME = 60 * 60 * 1000; // 1 hora em milissegundos
+let isInitialLoad = true;
 
-// --- Inactivity Logout Functions ---
+// --- Funções de Controle de Sessão ---
 function resetIdleTimer() {
+    if (isInitialLoad) {
+        isInitialLoad = false;
+        return;
+    }
+
     clearTimeout(idleTimeout);
     idleTimeout = setTimeout(logoutUser, IDLE_TIME);
+    
+    // Atualizar timestamp da última atividade
+    if (sessionStorage.getItem('currentUser')) {
+        sessionStorage.setItem('lastActivity', Date.now().toString());
+    }
 }
 
 function logoutUser() {
-    logout(); // Perform the actual logout logic
-    showLoginScreen(); // Show the login screen
+    clearTimeout(idleTimeout);
+    logout(); // Executar o logout
+    showLoginScreen(); // Mostrar tela de login
     showNotification('Você foi desconectado(a) devido à inatividade.', 'info', 'Inatividade', 7000);
 }
 
