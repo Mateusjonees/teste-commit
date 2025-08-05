@@ -1,6 +1,129 @@
 // Database module for neuropsychology system with Supabase integration
 import { supabase, handleSupabaseError, toSnakeCase, toCamelCase } from './supabase.js';
 
+// Stock operations
+export async function createStockItem(itemData) {
+    try {
+        const dataToInsert = {
+            name: itemData.name,
+            description: itemData.description,
+            quantity: itemData.quantity || 0,
+            min_quantity: itemData.minQuantity || 0,
+            unit: itemData.unit,
+            category: itemData.category,
+            location: itemData.location,
+            created_at: new Date().toISOString()
+        };
+
+        const { data, error } = await supabase
+            .from('stock_items')
+            .insert([dataToInsert])
+            .select()
+            .single();
+        
+        if (error) throw error;
+        return toCamelCase(data);
+    } catch (error) {
+        console.error('Error in createStockItem:', error);
+        throw new Error('Erro ao criar item: ' + error.message);
+    }
+}
+
+export async function loadStockItems() {
+    try {
+        const { data, error } = await supabase
+            .from('stock_items')
+            .select('*')
+            .order('name');
+        
+        if (error) throw error;
+        return toCamelCase(data || []);
+    } catch (error) {
+        console.error('Error loading stock items:', error);
+        throw error;
+    }
+}
+
+export async function updateStockItem(id, itemData) {
+    try {
+        const dataToUpdate = toSnakeCase({
+            name: itemData.name,
+            description: itemData.description,
+            quantity: itemData.quantity,
+            minQuantity: itemData.minQuantity,
+            unit: itemData.unit,
+            category: itemData.category,
+            location: itemData.location
+        });
+
+        const { data, error } = await supabase
+            .from('stock_items')
+            .update(dataToUpdate)
+            .eq('id', id)
+            .select()
+            .single();
+        
+        if (error) throw error;
+        return toCamelCase(data);
+    } catch (error) {
+        console.error('Error updating stock item:', error);
+        throw new Error('Erro ao atualizar item: ' + error.message);
+    }
+}
+
+export async function createStockMovement(movementData) {
+    try {
+        const dataToInsert = {
+            item_id: movementData.itemId,
+            type: movementData.type,
+            quantity: movementData.quantity,
+            description: movementData.description,
+            created_at: new Date().toISOString()
+        };
+
+        const { data, error } = await supabase
+            .from('stock_movements')
+            .insert([dataToInsert])
+            .select()
+            .single();
+        
+        if (error) throw error;
+
+        // Atualizar quantidade do item
+        const item = await updateStockItem(movementData.itemId, {
+            quantity: movementData.type === 'in' 
+                ? movementData.currentQuantity + movementData.quantity
+                : movementData.currentQuantity - movementData.quantity
+        });
+
+        return { movement: toCamelCase(data), item };
+    } catch (error) {
+        console.error('Error in createStockMovement:', error);
+        throw new Error('Erro ao registrar movimentação: ' + error.message);
+    }
+}
+
+export async function loadStockMovements(itemId = null) {
+    try {
+        let query = supabase
+            .from('stock_movements')
+            .select('*')
+            .order('created_at', { ascending: false });
+        
+        if (itemId) {
+            query = query.eq('item_id', itemId);
+        }
+
+        const { data, error } = await query;
+        
+        if (error) throw error;
+        return toCamelCase(data || []);
+    } catch (error) {
+        console.error('Error loading stock movements:', error);
+        throw error;
+    }
+}
+
 // In-memory cache for better performance (optional)
 export const db = {
     clients: [],
