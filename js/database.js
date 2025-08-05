@@ -255,17 +255,39 @@ export async function updateUser(id, userData) {
 // Clients operations
 export async function createClient(clientData) {
     try {
+        // Verificar autenticação primeiro
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+            throw new Error('Usuário não está autenticado');
+        }
+
+        // Garantir que temos o ID do usuário que está criando o cliente
+        if (!clientData.createdBy) {
+            const session = await supabase.auth.getSession();
+            if (!session?.data?.session?.user?.id) {
+                throw new Error('Usuário não autenticado ou ID não disponível');
+            }
+            clientData.createdBy = session.data.session.user.id;
+        }
+
         // Ensure required fields are present
-        const requiredFields = ['type', 'name', 'createdBy'];
+        const requiredFields = ['type', 'name'];
         for (const field of requiredFields) {
             if (!clientData[field]) {
                 throw new Error(`Campo obrigatório faltando: ${field}`);
             }
         }
 
+        // Converter para snake_case e garantir que created_by está presente
+        const dataToInsert = toSnakeCase(clientData);
+        if (!dataToInsert.created_by) {
+            throw new Error('ID do usuário criador não encontrado');
+        }
+
+        // Inserir no Supabase
         const { data, error } = await supabase
             .from('clients')
-            .insert([toSnakeCase(clientData)])
+            .insert([dataToInsert])
             .select();
         
         if (error) {
