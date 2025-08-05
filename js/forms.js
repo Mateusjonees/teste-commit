@@ -76,12 +76,6 @@ function setupClientForms() {
             e.preventDefault();
             
             try {
-                const currentUser = getCurrentUser();
-                if (!currentUser || !currentUser.id) {
-                    showNotification('Erro: Usuário não está logado. Por favor, faça login novamente.', 'error');
-                    return;
-                }
-
                 // Coletar dados do formulário
                 const nameInput = document.getElementById('nome-cliente-adulto');
                 const birthDateInput = document.getElementById('data-nascimento-adulto');
@@ -94,31 +88,19 @@ function setupClientForms() {
                     return;
                 }
 
-                // Validar CPF duplicado
-                if (cpfInput.value && db.clients.some(client => client.cpf === cpfInput.value)) {
-                    showNotification('Já existe um cliente cadastrado com este CPF.', 'error');
-                    return;
-                }
-
                 // Preparar dados do cliente
                 const newClient = {
                     type: 'adult',
                     name: nameInput.value,
                     birthDate: birthDateInput.value,
                     gender: genderInput.value,
-                    cpf: cpfInput.value,
-                    createdBy: currentUser.id // Garantir que enviamos o createdBy
+                    cpf: cpfInput.value
                 };
 
                 // Usar a função createClient do database.js
                 const savedClient = await createClient(newClient);
 
-                if (!savedClient) {
-                    throw new Error('Erro ao salvar cliente');
-                }
-
                 formAdulto.reset();
-                document.getElementById('modal-novo-cliente').style.display = 'none';
                 showNotification('Cliente cadastrado com sucesso!', 'success');
                 renderClientList();
                 updateGlobalSearchDatalist();
@@ -134,7 +116,6 @@ function setupClientForms() {
             e.preventDefault();
             
             try {
-                const currentUser = getCurrentUser();
                 // Coletar dados do formulário
                 const nameInput = document.getElementById('nome-cliente-menor');
                 const birthDateInput = document.getElementById('data-nascimento-menor');
@@ -151,19 +132,13 @@ function setupClientForms() {
                     type: 'minor',
                     name: nameInput.value,
                     birthDate: birthDateInput.value,
-                    gender: genderInput.value,
-                    createdBy: currentUser.id // Garantir que enviamos o createdBy
+                    gender: genderInput.value
                 };
 
                 // Usar a função createClient do database.js
-                const result = await createClient(newClient);
-                
-                if (!result) {
-                    throw new Error('Erro ao salvar cliente');
-                }
+                const savedClient = await createClient(newClient);
                 
                 formMenor.reset();
-                document.getElementById('modal-novo-cliente').style.display = 'none';
                 showNotification('Cliente menor cadastrado com sucesso!', 'success');
                 renderClientList();
                 updateGlobalSearchDatalist();
