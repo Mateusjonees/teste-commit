@@ -1,12 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Get environment variables
-const supabaseUrl = process.env.SUPABASE_URL
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
-
-if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error('Missing Supabase environment variables')
-}
+// Hardcoded values for development - REPLACE IN PRODUCTION
+const supabaseUrl = 'https://ghescvyqlnhfiniarphn.supabase.co'
+const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdoZXNjdnlxbG5oZmluaWFycGhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQzMjY2ODksImV4cCI6MjA2OTkwMjY4OX0.nvawq0UKDVSsO_xdbpSkU-yTRlpmdNixZHHK_9kUx20'
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
