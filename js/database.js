@@ -265,26 +265,19 @@ export async function createClient(clientData) {
             created_at: new Date().toISOString()
         };
 
-        console.log('Dados a serem inseridos:', dataToInsert);
-
         // Inserir no Supabase
         const { data, error } = await supabase
             .from('clients')
             .insert([dataToInsert])
-            .select();
+            .select('*')
+            .maybeSingle();
         
         if (error) {
             console.error('Erro ao criar cliente:', error);
             throw new Error('Erro ao criar cliente: ' + error.message);
         }
-        
-        if (!data || data.length === 0) {
-            throw new Error('Nenhum dado retornado após inserção do cliente');
-        }
 
-        const newClient = toCamelCase(data[0]);
-        db.clients.push(newClient);
-        return newClient;
+        return data;
     } catch (error) {
         console.error('Error in createClient:', error);
         handleSupabaseError(error, 'creating client');
