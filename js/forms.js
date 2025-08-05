@@ -1,15 +1,7 @@
 // Form handling module
 import { db, createClient } from './database.js';
 import { renderClientList } from './clients.js';
-im                // Preparar dados do cliente
-                const newClient = {
-                    type: 'adult',
-                    ...clientData,
-                    createdBy: currentUser.id
-                };
-
-                // Usar a função createClient do database.js
-                const result = await createClient(newClient);Tab, showNotification, updateGlobalSearchDatalist } from './ui.js';
+import { Tab, showNotification, updateGlobalSearchDatalist } from './ui.js';
 import { getCurrentUser } from './auth.js';
 
 export function setupFormHandlers() {
@@ -103,11 +95,8 @@ function setupClientForms() {
 
                 // Usar a função createClient do database.js
                 const savedClient = await createClient(newClient);
-                    .insert([toSnakeCase(newClient)])
-                    .select()
-                    .single();
 
-                if (!result) {
+                if (!savedClient) {
                     throw new Error('Erro ao salvar cliente');
                 }
 
