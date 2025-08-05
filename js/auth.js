@@ -47,10 +47,21 @@ export async function login(username, password) {
         if (user) {
             const now = Date.now();
             currentUser = user;
+            
+            // Salvar todos os dados necessários na sessão
             sessionStorage.setItem('loginTimestamp', now.toString());
             sessionStorage.setItem('lastActivity', now.toString());
+            sessionStorage.setItem('currentUser', JSON.stringify(user));
+            
             // Iniciar sessão com o novo SessionManager
             sessionManager.startSession(user);
+            
+            console.log('Login successful:', { 
+                userId: user.id,
+                username: user.username,
+                timestamp: now 
+            });
+            
             return true;
         }
         return false;
@@ -103,7 +114,24 @@ export async function checkLogin() {
 }
 
 export function getCurrentUser() {
-    return currentUser;
+    // Tentar pegar do estado da memória primeiro
+    if (currentUser) {
+        return currentUser;
+    }
+
+    // Se não tiver na memória, tentar recuperar da sessão
+    const storedUser = sessionStorage.getItem('currentUser');
+    if (storedUser) {
+        try {
+            currentUser = JSON.parse(storedUser);
+            return currentUser;
+        } catch (e) {
+            console.error('Error parsing stored user:', e);
+        }
+    }
+
+    // Se chegou aqui, não há usuário autenticado
+    return null;
 }
 
 // New: Role-based access control helper
