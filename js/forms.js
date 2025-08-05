@@ -77,11 +77,20 @@ function setupClientForms() {
             
             try {
                 const currentUser = getCurrentUser();
-                const formData = new FormData(formAdulto);
-                const clientData = Object.fromEntries(formData);
+                // Coletar dados do formulário
+                const nameInput = document.getElementById('nome-cliente-adulto');
+                const birthDateInput = document.getElementById('data-nascimento-adulto');
+                const genderInput = document.getElementById('genero-adulto');
+                const cpfInput = document.getElementById('cpf-cliente-adulto');
                 
+                // Validar campos obrigatórios
+                if (!nameInput.value || !birthDateInput.value || !genderInput.value) {
+                    showNotification('Por favor, preencha todos os campos obrigatórios.', 'error');
+                    return;
+                }
+
                 // Validar CPF duplicado
-                if (clientData.cpf && db.clients.some(client => client.cpf === clientData.cpf)) {
+                if (cpfInput.value && db.clients.some(client => client.cpf === cpfInput.value)) {
                     showNotification('Já existe um cliente cadastrado com este CPF.', 'error');
                     return;
                 }
@@ -89,8 +98,11 @@ function setupClientForms() {
                 // Preparar dados do cliente
                 const newClient = {
                     type: 'adult',
-                    ...clientData,
-                    createdBy: currentUser.id
+                    name: nameInput.value,
+                    birth_date: birthDateInput.value,
+                    gender: genderInput.value,
+                    cpf: cpfInput.value,
+                    created_by: currentUser.id
                 };
 
                 // Usar a função createClient do database.js
@@ -118,14 +130,24 @@ function setupClientForms() {
             
             try {
                 const currentUser = getCurrentUser();
-                const formData = new FormData(formMenor);
-                const clientData = Object.fromEntries(formData);
+                // Coletar dados do formulário
+                const nameInput = document.getElementById('nome-cliente-menor');
+                const birthDateInput = document.getElementById('data-nascimento-menor');
+                const genderInput = document.getElementById('genero-menor');
                 
+                // Validar campos obrigatórios
+                if (!nameInput.value || !birthDateInput.value || !genderInput.value) {
+                    showNotification('Por favor, preencha todos os campos obrigatórios.', 'error');
+                    return;
+                }
+
                 // Preparar dados do cliente menor
                 const newClient = {
                     type: 'minor',
-                    ...clientData,
-                    createdBy: currentUser.id
+                    name: nameInput.value,
+                    birth_date: birthDateInput.value,
+                    gender: genderInput.value,
+                    created_by: currentUser.id
                 };
 
                 // Usar a função createClient do database.js
