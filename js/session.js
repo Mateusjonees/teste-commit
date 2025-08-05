@@ -49,12 +49,18 @@ class SessionManager {
             return false;
         }
 
+        // Se estamos na página de login, não verificar timeout
+        if (window.location.pathname.includes('login.html')) {
+            return false;
+        }
+
         const lastActivity = parseInt(sessionStorage.getItem('lastActivity') || '0', 10);
         const loginTimestamp = parseInt(sessionStorage.getItem('loginTimestamp') || '0', 10);
         const now = Date.now();
         
         // Se é o carregamento inicial dentro de 5 segundos do login, não verificar timeout
         if (this.isInitialLoad && (now - loginTimestamp < 5000)) {
+            this.isInitialLoad = false;
             return true;
         }
         
@@ -77,7 +83,10 @@ class SessionManager {
             clearTimeout(this.idleTimeout);
         }
         sessionStorage.clear();
-        window.location.reload(); // Recarregar a página para limpar o estado
+        // Apenas redirecionar para a página de login se não estiver nela
+        if (!window.location.pathname.includes('login.html')) {
+            window.location.href = 'login.html';
+        }
     }
 }
 

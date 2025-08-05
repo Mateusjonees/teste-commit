@@ -45,10 +45,12 @@ export async function login(username, password) {
         // Encontrar usuário no banco de dados
         const user = db.users.find(u => u.username === username && u.password === password);
         if (user) {
+            const now = Date.now();
             currentUser = user;
+            sessionStorage.setItem('loginTimestamp', now.toString());
+            sessionStorage.setItem('lastActivity', now.toString());
             // Iniciar sessão com o novo SessionManager
             sessionManager.startSession(user);
-            sessionStorage.setItem('loginTimestamp', Date.now().toString());
             return true;
         }
         return false;
